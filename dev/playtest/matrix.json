@@ -1,14 +1,52 @@
 {
   "tiers": {
     "quick": [
-      {"targets": ["26.4-fabric"], "mode": "server", "script": "server/smoke.txt"}
+      {
+        "targets": [
+          "26.4-fabric"
+        ],
+        "mode": "client",
+        "script": "client/building.txt",
+        "fresh": true
+      }
     ],
     "servers": [
-      {"targets": "all", "mode": "server", "script": "server/smoke.txt"}
+      {
+        "targets": [
+          "26.4-neoforge",
+          "26.1.2-neoforge",
+          "1.21.1-neoforge",
+          "1.20.1-forge"
+        ],
+        "mode": "server",
+        "script": "server/smoke.txt"
+      }
+    ],
+    "building": [
+      {
+        "targets": "all",
+        "mode": "client",
+        "script": "client/building.txt",
+        "fresh": true
+      }
     ],
     "full": [
-      {"targets": "all", "mode": "server", "script": "server/smoke.txt"},
-      {"targets": "all", "mode": "client", "script": "client/smoke.txt"}
+      {
+        "targets": [
+          "26.4-neoforge",
+          "26.1.2-neoforge",
+          "1.21.1-neoforge",
+          "1.20.1-forge"
+        ],
+        "mode": "server",
+        "script": "server/smoke.txt"
+      },
+      {
+        "targets": "all",
+        "mode": "client",
+        "script": "client/building.txt",
+        "fresh": true
+      }
     ]
   }
 }

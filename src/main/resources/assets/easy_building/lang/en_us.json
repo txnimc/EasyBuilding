@@ -1,3 +1,9 @@
 {
-  "easy_building.name": "Easy Building"
+  "easy_building.name": "Easy Building",
+  "key.easy_building.toggle_accurate": "Toggle Accurate Placement",
+  "key.easy_building.toggle_reach_around": "Toggle Reach-Around",
+  "message.easy_building.accurate.on": "Accurate placement on",
+  "message.easy_building.accurate.off": "Accurate placement off",
+  "message.easy_building.reach_around.on": "Reach-around on",
+  "message.easy_building.reach_around.off": "Reach-around off"
 }
