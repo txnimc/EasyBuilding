@@ -5,6 +5,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.BlockHitResult;
 import ol1v3.comparator.api.CheckSet;
+import ol1v3.easybuilding.client.ConfigScreen;
 import ol1v3.easybuilding.client.EasyBuildingConfig;
 import ol1v3.easybuilding.client.Indicator;
 import ol1v3.easybuilding.client.Keys;
@@ -66,6 +67,23 @@ public final class Checks implements CheckSet {
             var key = argument.trim().equals("accurate") ? Keys.TOGGLE_ACCURATE : Keys.TOGGLE_REACH;
             ((KeyMappingAccessor) key).easy_building$setClickCount(1);
             return ol1v3.comparator.api.Checks.result(true, "pressed " + key.getName());
+        });
+
+        // `java outline 1 -40 0`: the reach-around outline is on that spot
+        ol1v3.comparator.api.Checks.registerWithArgument("outline", argument -> {
+            var spot = Indicator.outlineTarget();
+            String where = spot == null ? "none" : spot.toShortString();
+            return ol1v3.comparator.api.Checks.result(where.equals(String.join(", ", argument.trim().split("\\s+"))), "outline " + where);
+        });
+
+        ol1v3.comparator.api.Checks.register("open_config", () -> {
+            Minecraft minecraft = Minecraft.getInstance();
+            //? if >=26.3 {
+            minecraft.gui.setScreen(new ConfigScreen(null));
+            //?} else {
+            /*minecraft.setScreen(new ConfigScreen(null));
+            *///?}
+            return ol1v3.comparator.api.Checks.result(true, "opened");
         });
 
         // `java accurate off`: the config switch as the toggle key left it

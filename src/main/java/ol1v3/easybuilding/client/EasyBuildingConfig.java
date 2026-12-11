@@ -23,7 +23,13 @@ public final class EasyBuildingConfig extends ConfigBase {
     public final ConfigBool upwards = b(true, "Upwards", "Also reach around the edge of a ceiling right above your head when looking up.");
     public final ConfigInt minPitch = i(40, 0, 89, "Minimum Pitch",
         "How far down you have to look, in degrees below level, before reach-around takes over.");
-    public final ConfigBool indicator = b(true, "Indicator", "Shows a small mark by the crosshair while a reach-around placement is possible.");
+
+    public final ConfigGroup indicators = group(0, "indicators", "Indicators", "What shows that a reach-around placement is possible.");
+    public final ConfigBool outline = b(true, "Block Outline", "Outlines the spot the block will go, like the outline of a block you look at.");
+    public final ConfigEnum<IndicatorStyle> crosshair = e(IndicatorStyle.DEFAULT, "Crosshair Indicator",
+        "A mark around the crosshair: DEFAULT \"-   -\", QUARK \"<  >\", CUSTOM (the text below) or OFF.");
+    public final ConfigString customIndicator = s("{   }", "Custom Indicator", "The crosshair mark for the CUSTOM style.");
+    public final ConfigInt indicatorColor = i(0xFFFFFF, 0, 0xFFFFFF, "Indicator Color", "Color of the crosshair mark, as RGB (16777215 = white).");
     public final ConfigBool withQuark = b(false, "With Quark",
         "Quark has its own reach-around. When Quark is installed this one stays off unless this is on.");
 
@@ -31,6 +37,8 @@ public final class EasyBuildingConfig extends ConfigBase {
     public final ConfigBool toggleMessage = b(true, "Toggle Message", "Shows a message above the hotbar when a toggle key is pressed.");
     public final ConfigBool fastBreaking = b(false, "Fast Breaking",
         "Removes the short pause between breaking one block and starting on the next. Some servers treat this as cheating.");
+
+    public enum IndicatorStyle { DEFAULT, QUARK, CUSTOM, OFF }
 
     public static EasyBuildingConfig get() {
         return instance;

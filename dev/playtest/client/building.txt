@@ -19,6 +19,7 @@ java reach_target 1 -40 0
 java indicator_mark
 wait 5
 java indicator_shown
+java outline 1 -40 0
 shot reach_indicator
 press use
 wait 10
@@ -45,6 +46,7 @@ shot ceiling
 cmd tp @a 40.5 -60 0.5 -90 50
 wait 20
 hold use 30
+press use
 wait 1
 look -90 50
 wait 1
@@ -66,6 +68,7 @@ java accurate off
 cmd tp @a 60.5 -60 0.5 -90 50
 wait 20
 hold use 30
+press use
 wait 1
 look -90 50
 wait 1
@@ -80,5 +83,37 @@ java stone <4 59 -60 -1 61 -60 1
 java press_toggle accurate
 wait 5
 java accurate on
+
+# --- a wall straight up: hold use, aim at the ground, then at the top of each new block. The sides of the blocks
+# the crosshair passes over must not get blocks sticking out toward the player.
+cmd tp @a 80.5 -60 0.5 -90 39
+wait 20
+hold use 60
+press use
+wait 3
+look -90 30
+wait 3
+look -90 17
+wait 3
+look -90 30
+wait 3
+look -90 10
+wait 3
+look -90 0
+wait 3
+look -90 39
+wait 40
+java stone 2 80 -61 -1 84 -56 1
+check wall_a execute if block 82 -60 0 minecraft:stone
+check wall_b execute if block 82 -59 0 minecraft:stone
+shot wall
+
+# --- the settings screen (Mod Menu / mods list button)
+java open_config
+wait 10
+screen config_open ConfigScreen
+shot config
+close
+wait 5
 
 logged director_ran /\[playtest\] finished/

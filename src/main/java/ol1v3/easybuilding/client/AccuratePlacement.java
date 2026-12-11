@@ -30,12 +30,11 @@ import net.minecraft.world.phys.Vec3;
 import ol1v3.easybuilding.mixin.client.KeyMappingAccessor;
 import ol1v3.easybuilding.mixin.client.MinecraftAccessor;
 
-import java.util.ArrayList;
-import java.util.List;
 
 /**
  * Accurate placement: while the use key is held, place exactly once each time the crosshair reaches a new spot, at
- * any speed, instead of vanilla's one placement every 4 ticks wherever the crosshair happens to be.
+ * any speed, instead of vanilla's one placement every 4 ticks wherever the crosshair happens to be. Placement
+ * follows the crosshair at once, with no wait for vanilla's 4-tick delay after the first click.
  * <p>
  * Runs right after every crosshair update (each frame, and each tick). While it is in charge, vanilla's own use-key
  * handling is held back ({@link #holdVanillaUse}) and every placement goes through the game's normal use code, so the
@@ -46,10 +45,19 @@ public final class AccuratePlacement {
     /** While true, a use-key press that vanilla starts on its own is cancelled. */
     public static boolean holdVanillaUse;
 
-    private static BlockPos lastSeen, lastPlaced;
+    /** The block and face the crosshair was on last time, so a spot only gets one placement while it stays there. */
+    private static BlockPos lastSeen;
+    private static Direction lastSeenFace;
+    /** The block placed last, and the face of it the crosshair landed on right after (null until then). */
+    private static BlockPos lastPlaced;
+    private static Direction lastPlacedFirstFace;
     private static Vec3 playerAtLastPlace;
-    private static boolean waitingOnCooldown = true;
-    private static final List<HitResult> backfill = new ArrayList<>();
+    /**
+     * The face the first block of this hold was placed against. The rest of the hold only places against that same
+     * face, so building keeps going the way it started (up a wall, along a floor, out over a gap) and the crosshair
+     * passing over the sides of blocks just built never adds blocks sticking out toward the player.
+     */
+    private static Direction holdFace;
     private static InteractionHand hand;
 
     private AccuratePlacement() {
@@ -102,55 +110,59 @@ public final class AccuratePlacement {
         Block before = minecraft.level.getBlockState(placedAt).getBlock();
         Direction face = placement.getClickedFace();
 
-        // a spot is new when it isn't the one just looked at or just placed against, or when the player builds a
-        // line toward themselves and has stepped a block back since the last placement
-        boolean fresh = (lastSeen == null || !lastSeen.equals(hitPos)) && (lastPlaced == null || !lastPlaced.equals(hitPos));
-        if (!fresh && lastPlaced != null && playerAtLastPlace != null && lastPlaced.equals(hitPos)) {
-            Direction.Axis axis = face.getAxis();
-            double now = player.position().get(axis);
-            double then = playerAtLastPlace.get(axis);
-            double placed = lastPlaced.get(axis) + (face == Direction.WEST || face == Direction.NORTH ? 1.0 : 0.0);
-            fresh = Math.abs(then - now) >= 0.99 && Math.abs(then - placed) < Math.abs(now - placed);
-        }
-        boolean onCooldown = waitingOnCooldown && game.easy_building$rightClickDelay() > 0;
-
-        if (freshPress || (fresh && !onCooldown)) {
-            if (waitingOnCooldown && !freshPress) {
-                // the first repeat: place what was swept over while waiting for vanilla's first cooldown
-                waitingOnCooldown = false;
-                HitResult current = minecraft.hitResult;
-                for (HitResult missed : backfill) {
-                    minecraft.hitResult = missed;
-                    use(game);
-                }
-                backfill.clear();
-                minecraft.hitResult = current;
-            }
-
+        boolean fresh = isFresh(player, hitPos, face, minecraft.hitResult.getType() != HitResult.Type.BLOCK);
+        if (freshPress || fresh) {
             boolean once = !freshPress;
             while (once || minecraft.options.keyUse.consumeClick()) {
                 once = false;
                 use(game);
-                if (before != minecraft.level.getBlockState(placedAt).getBlock()) {
-                    lastPlaced = placedAt;
-                    if (playerAtLastPlace == null) {
-                        playerAtLastPlace = player.position();
-                    } else {
-                        // step the remembered position by exactly one block so rounding never drifts out of reach
-                        Vec3 stepped = playerAtLastPlace.add(face.getStepX(), face.getStepY(), face.getStepZ());
-                        Vec3 at = player.position();
-                        playerAtLastPlace = switch (face.getAxis()) {
-                            case X -> new Vec3(stepped.x, at.y, at.z);
-                            case Y -> new Vec3(at.x, stepped.y, at.z);
-                            case Z -> new Vec3(at.x, at.y, stepped.z);
-                        };
-                    }
-                }
+                if (before != minecraft.level.getBlockState(placedAt).getBlock()) placed(player, placedAt, face);
             }
-        } else if (fresh) {
-            backfill.add(minecraft.hitResult.getType() == HitResult.Type.BLOCK ? minecraft.hitResult : blockHit);
         }
         lastSeen = hitPos;
+        lastSeenFace = face;
+    }
+
+    /**
+     * Whether the crosshair is on a spot that should get a block. A block that was just placed is in the crosshair's
+     * way right after (it went where the crosshair was pointing), so it never gets one on the face the crosshair first
+     * lands on: that would build toward the player on its own, a block per frame. A different face of it does (aiming
+     * at its top stacks a wall), and so does the same face once the player has stepped a block back (building a line
+     * toward themselves). Reach-around spots follow the player's feet, not the crosshair, so they never run away.
+     */
+    private static boolean isFresh(LocalPlayer player, BlockPos hitPos, Direction face, boolean reachAround) {
+        if (hitPos.equals(lastSeen) && face == lastSeenFace) return false;
+        boolean onLastPlaced = !reachAround && hitPos.equals(lastPlaced);
+        if (onLastPlaced && lastPlacedFirstFace == null) {
+            lastPlacedFirstFace = face;
+            return false;
+        }
+        if (holdFace != null && face != holdFace) return false;
+        if (!onLastPlaced || face != lastPlacedFirstFace) return true;
+        if (playerAtLastPlace == null) return false;
+        Direction.Axis axis = face.getAxis();
+        double now = player.position().get(axis);
+        double then = playerAtLastPlace.get(axis);
+        double placed = lastPlaced.get(axis) + (face == Direction.WEST || face == Direction.NORTH ? 1.0 : 0.0);
+        return Math.abs(then - now) >= 0.99 && Math.abs(then - placed) < Math.abs(now - placed);
+    }
+
+    private static void placed(LocalPlayer player, BlockPos placedAt, Direction face) {
+        lastPlaced = placedAt;
+        lastPlacedFirstFace = null;
+        if (holdFace == null) holdFace = face;
+        if (playerAtLastPlace == null) {
+            playerAtLastPlace = player.position();
+            return;
+        }
+        // step the remembered position by exactly one block so rounding never drifts out of reach
+        Vec3 stepped = playerAtLastPlace.add(face.getStepX(), face.getStepY(), face.getStepZ());
+        Vec3 at = player.position();
+        playerAtLastPlace = switch (face.getAxis()) {
+            case X -> new Vec3(stepped.x, at.y, at.z);
+            case Y -> new Vec3(at.x, stepped.y, at.z);
+            case Z -> new Vec3(at.x, at.y, stepped.z);
+        };
     }
 
     private static void use(MinecraftAccessor game) {
@@ -162,10 +174,11 @@ public final class AccuratePlacement {
 
     private static void reset() {
         lastSeen = null;
+        lastSeenFace = null;
         lastPlaced = null;
+        lastPlacedFirstFace = null;
         playerAtLastPlace = null;
-        waitingOnCooldown = true;
-        backfill.clear();
+        holdFace = null;
     }
 
     /** The first hand holding something accurate placement handles, or null. */

@@ -16,7 +16,10 @@ import net.minecraftforge.fml.loading.FMLPaths;
 public final class ForgeEntry implements Platform {
     public ForgeEntry() {
         EasyBuilding.init(this);
-        if (isClient()) EasyBuildingClient.init();
+        if (isClient()) {
+            EasyBuildingClient.init();
+            ForgeClientSetup.init();
+        }
     }
 
     @Override
