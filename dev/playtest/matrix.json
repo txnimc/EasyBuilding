@@ -3,7 +3,7 @@
     "quick": [
       {
         "targets": [
-          "26.4-fabric"
+          "26.4.1-fabric"
         ],
         "mode": "client",
         "script": "client/building.txt",
@@ -13,7 +13,7 @@
     "servers": [
       {
         "targets": [
-          "26.4-neoforge",
+          "26.4.1-neoforge",
           "26.1.2-neoforge",
           "1.21.1-neoforge",
           "1.20.1-forge"
@@ -33,7 +33,7 @@
     "full": [
       {
         "targets": [
-          "26.4-neoforge",
+          "26.4.1-neoforge",
           "26.1.2-neoforge",
           "1.21.1-neoforge",
           "1.20.1-forge"
