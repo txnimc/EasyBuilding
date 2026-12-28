@@ -74,22 +74,16 @@ public final class ConfigScreen extends Screen {
             .bounds(width / 2 - 100, Math.min(height - 26, top + (widgets.size() + 1) / 2 * ROW + 6), 200, 20).build());
     }
 
-    //? if <1.20.2 {
-    /*@Override
-    public void render(net.minecraft.client.gui.GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+    @Override
+    public void render(ol1v3.easybuilding.legacy.GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         renderBackground(graphics);
         super.render(graphics, mouseX, mouseY, partialTick);
     }
-    *///?}
 
     @Override
     public void onClose() {
         EasyBuildingConfig.get().save();
-        //? if >=26.3 {
-        Minecraft.getInstance().gui.setScreen(parent);
-        //?} else {
-        /*Minecraft.getInstance().setScreen(parent);
-        *///?}
+        Minecraft.getInstance().setScreen(parent);
     }
 
     private static CycleButton<Boolean> toggle(ConfigBase.ConfigBool option, String name, String tooltip) {
@@ -102,13 +96,8 @@ public final class ConfigScreen extends Screen {
     private static <T> CycleButton<T> cycle(T current, List<T> values, Function<T, Component> label, Consumer<T> set, String tooltip) {
         List<T> all = new ArrayList<>(values);
         if (!all.contains(current)) all.add(current);
-        //? if >=26.1 {
-        CycleButton<T> button = CycleButton.builder(label, current).withValues(all).displayOnlyValue()
+        CycleButton<T> button = CycleButton.builder(label).withValues(all).withInitialValue(current).displayOnlyValue()
             .create(0, 0, BUTTON_WIDTH, 20, Component.empty(), (b, value) -> set.accept(value));
-        //?} else {
-        /*CycleButton<T> button = CycleButton.builder(label).withValues(all).withInitialValue(current).displayOnlyValue()
-            .create(0, 0, BUTTON_WIDTH, 20, Component.empty(), (b, value) -> set.accept(value));
-        *///?}
         button.setTooltip(Tooltip.create(Component.literal(tooltip)));
         return button;
     }

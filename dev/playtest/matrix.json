@@ -3,7 +3,7 @@
     "quick": [
       {
         "targets": [
-          "26.4.1-fabric"
+          "1.19.2-fabric"
         ],
         "mode": "client",
         "script": "client/building.txt",
@@ -13,10 +13,9 @@
     "servers": [
       {
         "targets": [
-          "26.4.1-neoforge",
-          "26.1.2-neoforge",
-          "1.21.1-neoforge",
-          "1.20.1-forge"
+          "1.19.2-forge",
+          "1.18.2-forge",
+          "1.16.5-forge"
         ],
         "mode": "server",
         "script": "server/smoke.txt"
@@ -33,10 +32,9 @@
     "full": [
       {
         "targets": [
-          "26.4.1-neoforge",
-          "26.1.2-neoforge",
-          "1.21.1-neoforge",
-          "1.20.1-forge"
+          "1.19.2-forge",
+          "1.18.2-forge",
+          "1.16.5-forge"
         ],
         "mode": "server",
         "script": "server/smoke.txt"

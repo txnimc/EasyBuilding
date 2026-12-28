@@ -19,11 +19,7 @@ public final class Keys {
     }
 
     private static KeyMapping key(String name) {
-        //? if >=1.21.9 {
-        return new KeyMapping(name, InputConstants.UNKNOWN.getValue(), KeyMapping.Category.GAMEPLAY);
-        //?} else {
-        /*return new KeyMapping(name, InputConstants.UNKNOWN.getValue(), "key.categories.gameplay");
-        *///?}
+        return new KeyMapping(name, InputConstants.UNKNOWN.getValue(), "key.categories.gameplay");
     }
 
     /** Every client tick. */
@@ -41,10 +37,6 @@ public final class Keys {
         Minecraft minecraft = Minecraft.getInstance();
         if (!config.toggleMessage.get() || minecraft.player == null) return;
         Component message = Component.translatable("message.easy_building." + name + (on ? ".on" : ".off"));
-        //? if >=26.1 {
-        minecraft.player.sendOverlayMessage(message);
-        //?} else {
-        /*minecraft.player.displayClientMessage(message, true);
-        *///?}
+        minecraft.player.displayClientMessage(message, true);
     }
 }

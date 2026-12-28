@@ -78,11 +78,7 @@ public final class Checks implements CheckSet {
 
         ol1v3.comparator.api.Checks.register("open_config", () -> {
             Minecraft minecraft = Minecraft.getInstance();
-            //? if >=26.3 {
-            minecraft.gui.setScreen(new ConfigScreen(null));
-            //?} else {
-            /*minecraft.setScreen(new ConfigScreen(null));
-            *///?}
+            minecraft.setScreen(new ConfigScreen(null));
             return ol1v3.comparator.api.Checks.result(true, "opened");
         });
 

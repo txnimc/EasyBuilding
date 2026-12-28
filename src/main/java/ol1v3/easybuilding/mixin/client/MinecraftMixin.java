@@ -32,10 +32,4 @@ public abstract class MinecraftMixin {
     }
 
     // 26.1 moved the crosshair update from GameRenderer to Minecraft (GameRendererMixin before that)
-    //? if >=26.1 {
-    @Inject(method = "pick", at = @At("RETURN"))
-    private void easy_building$afterPick(float partialTicks, CallbackInfo ci) {
-        AccuratePlacement.afterPick();
-    }
-    //?}
 }

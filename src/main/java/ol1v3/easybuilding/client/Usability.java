@@ -27,16 +27,8 @@ public final class Usability {
     static {
         for (Method method : BlockBehaviour.class.getDeclaredMethods()) {
             Class<?>[] p = method.getParameterTypes();
-            //? if >=1.20.5 {
-            boolean withoutItem = p.length == 5 && p[0] == BlockState.class && p[1] == Level.class && p[2] == BlockPos.class
-                && p[3] == Player.class && p[4] == BlockHitResult.class;
-            boolean withItem = p.length == 7 && p[0] == ItemStack.class && p[1] == BlockState.class && p[2] == Level.class
-                && p[3] == BlockPos.class && p[4] == Player.class && p[5] == InteractionHand.class && p[6] == BlockHitResult.class;
-            if (withoutItem || withItem) BLOCK_USE.add(method);
-            //?} else {
-            /*if (p.length == 6 && p[0] == BlockState.class && p[1] == Level.class && p[2] == BlockPos.class
+            if (p.length == 6 && p[0] == BlockState.class && p[1] == Level.class && p[2] == BlockPos.class
                 && p[3] == Player.class && p[4] == InteractionHand.class && p[5] == BlockHitResult.class) BLOCK_USE.add(method);
-            *///?}
         }
         Method use = null;
         for (Method method : Item.class.getDeclaredMethods()) {

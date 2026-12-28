@@ -1,7 +1,7 @@
 package ol1v3.easybuilding.client;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import ol1v3.easybuilding.legacy.GuiGraphicsExtractor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.Shapes;
@@ -54,11 +54,7 @@ public final class Indicator {
         int rgb = obstructed(spot) ? 0xFF5555 : config.indicatorColor.get();
         int x = graphics.guiWidth() / 2 - minecraft.font.width(text) / 2;
         int y = graphics.guiHeight() / 2 - 4;
-        //? if >=26.1 {
-        graphics.text(minecraft.font, text, x, y, alpha << 24 | rgb, false);
-        //?} else {
-        /*graphics.drawString(minecraft.font, text, x, y, alpha << 24 | rgb, false);
-        *///?}
+        graphics.drawString(minecraft.font, text, x, y, alpha << 24 | rgb, false);
         shown++;
     }
 }

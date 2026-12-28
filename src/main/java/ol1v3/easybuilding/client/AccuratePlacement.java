@@ -30,7 +30,6 @@ import net.minecraft.world.phys.Vec3;
 import ol1v3.easybuilding.mixin.client.KeyMappingAccessor;
 import ol1v3.easybuilding.mixin.client.MinecraftAccessor;
 
-
 /**
  * Accurate placement: while the use key is held, place exactly once each time the crosshair reaches a new spot, at
  * any speed, instead of vanilla's one placement every 4 ticks wherever the crosshair happens to be. Placement
@@ -94,11 +93,7 @@ public final class AccuratePlacement {
         // while placing a row, never open a container or bed the crosshair sweeps over
         if ((target instanceof BaseEntityBlock || target instanceof BedBlock) && !freshPress && minecraft.options.keyUse.isDown()) return;
         if (item instanceof ScaffoldingBlockItem && target instanceof ScaffoldingBlock) return;
-        //? if >=26.4 {
-        if (target instanceof ComposterBlock && stack.has(net.minecraft.core.component.DataComponents.COMPOSTABLE)) return;
-        //?} else {
-        /*if (target instanceof ComposterBlock && ComposterBlock.COMPOSTABLES.containsKey(item)) return;
-        *///?}
+        if (target instanceof ComposterBlock && ComposterBlock.COMPOSTABLES.containsKey(item)) return;
         if (player.getMainHandItem().getItem() instanceof BoneMealItem && target instanceof BonemealableBlock) return;
 
         if (!freshPress && !minecraft.options.keyUse.isDown()) return;
@@ -210,12 +205,8 @@ public final class AccuratePlacement {
 
     /** Axes, shovels and hoes: what strips logs, makes paths and tills. */
     private static boolean isTool(ItemStack stack) {
-        //? if >=26.4 {
-        return stack.has(net.minecraft.core.component.DataComponents.BLOCK_TRANSFORMER);
-        //?} else {
-        /*Item item = stack.getItem();
+        Item item = stack.getItem();
         return item instanceof net.minecraft.world.item.AxeItem || item instanceof net.minecraft.world.item.ShovelItem
             || item instanceof net.minecraft.world.item.HoeItem;
-        *///?}
     }
 }

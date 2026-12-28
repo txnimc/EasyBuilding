@@ -1,8 +1,7 @@
 package ol1v3.easybuilding.mixin.client;
 
 // The reach-around outline on 1.20.1 (LegacyReachOutlineMixin for 1.21.x): a box like the game's block outline.
-//? if <1.21 {
-/*import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Camera;
 import net.minecraft.client.renderer.LevelRenderer;
@@ -45,4 +44,3 @@ public abstract class OldReachOutlineMixin {
         renderBuffers.bufferSource().endBatch(RenderType.lines());
     }
 }
-*///?}

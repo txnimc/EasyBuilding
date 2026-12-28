@@ -1,8 +1,7 @@
 package ol1v3.easybuilding.mixin.client;
 
 // Before 26.1 the crosshair update is GameRenderer.pick (MinecraftMixin has it since)
-//? if <26.1 {
-/*import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.client.renderer.GameRenderer;
 import ol1v3.easybuilding.client.AccuratePlacement;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -16,4 +15,3 @@ public abstract class GameRendererMixin {
         AccuratePlacement.afterPick();
     }
 }
-*///?}
