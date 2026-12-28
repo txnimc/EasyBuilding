@@ -1,6 +1,6 @@
 package ol1v3.easybuilding.mixin.client;
 
-// The reach-around outline on 1.20.1 (LegacyReachOutlineMixin for 1.21.x): a box like the game's block outline.
+// The reach-around outline: a box like the game's block outline.
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Camera;
@@ -11,7 +11,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import ol1v3.easybuilding.client.Indicator;
-import org.joml.Matrix4f;
+import com.mojang.math.Matrix4f;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;

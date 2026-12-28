@@ -1,17 +1,19 @@
 package ol1v3.easybuilding.mixin.client;
 
-import ol1v3.easybuilding.legacy.GuiGraphicsExtractor;
+import com.mojang.blaze3d.vertex.PoseStack;
+import ol1v3.easybuilding.legacy.GuiGraphics;
 import ol1v3.easybuilding.client.Indicator;
+import net.minecraft.client.gui.Gui;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** The reach-around indicator, drawn after the crosshair. 26.3 moved the HUD from Gui to Hud. */
-@Mixin(net.minecraft.client.gui.Gui.class)
+/** The reach-around indicator, drawn after the crosshair. */
+@Mixin(Gui.class)
 public abstract class CrosshairMixin {
     @Inject(method = "renderCrosshair", at = @At("RETURN"))
-    private void easy_building$indicator(GuiGraphicsExtractor graphics, CallbackInfo ci) {
-        Indicator.draw(graphics);
+    private void easy_building$indicator(PoseStack pose, CallbackInfo ci) {
+        Indicator.draw(new GuiGraphics(pose));
     }
 }

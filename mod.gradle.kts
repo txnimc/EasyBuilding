@@ -30,9 +30,6 @@ val t = extra["target"] as ModTarget
 // }
 
 repositories {
-    // TxniLib and the other ol1v3 mods (group dev.ol1v3)
-    maven("https://maven.ol1v3.dev/releases") {
-        name = "ol1v3"
-        content { includeGroup("dev.ol1v3") }
-    }
+    // TxniLib's builds for these versions, from the clone beside this one (../txnilib, `gradlew dist`)
+    flatDir { dirs(rootProject.file("../txnilib/dist")) }
 }

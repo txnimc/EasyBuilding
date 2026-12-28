@@ -30,6 +30,4 @@ public abstract class MinecraftMixin {
     private void easy_building$tick(CallbackInfo ci) {
         Keys.tick();
     }
-
-    // 26.1 moved the crosshair update from GameRenderer to Minecraft (GameRendererMixin before that)
 }

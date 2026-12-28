@@ -43,7 +43,7 @@ public final class ReachAround {
         if (player.isPassenger() || player.isSpectator()) return null;
 
         EasyBuildingConfig config = EasyBuildingConfig.get();
-        float pitch = player.getXRot();
+        float pitch = xRot(player);
         boolean down;
         if (pitch >= config.minPitch.get()) down = true;
         else if (config.upwards.get() && pitch <= -UP_PITCH) down = false;
@@ -55,11 +55,11 @@ public final class ReachAround {
         Direction facing = player.getDirection();
         // the block you stand on, or the block right above your head (a head is a little short of the next block)
         double y = down ? player.getY() - 1.0E-3 : player.getBoundingBox().maxY + 0.5;
-        BlockPos support = BlockPos.containing(player.getX(), y, player.getZ());
+        BlockPos support = new BlockPos(player.getX(), y, player.getZ());
         // hanging over the edge (sneaking): the cell under you is empty and the edge is behind you
         if (!isSolid(level, support)) support = support.relative(facing.getOpposite());
         BlockPos target = support.relative(facing);
-        if (!isSolid(level, support) || !level.getBlockState(target).canBeReplaced()) return null;
+        if (!isSolid(level, support) || !canBeReplaced(level.getBlockState(target))) return null;
         if (player.getMainHandItem().isEmpty() && Usability.isActivatable(level.getBlockState(support).getBlock())) return null;
 
         Vec3 hit = Vec3.atCenterOf(support).add(facing.getStepX() * 0.5, heightOnFace(level.getBlockState(support), held, down) - 0.5, facing.getStepZ() * 0.5);
@@ -92,9 +92,21 @@ public final class ReachAround {
         return null;
     }
 
+    private static boolean canBeReplaced(BlockState state) {
+        return state.getMaterial().isReplaceable();
+    }
+
+    private static float xRot(LocalPlayer player) {
+        //? if >=1.17 {
+        return player.getXRot();
+        //?} else {
+        /*return player.xRot;
+        *///?}
+    }
+
     private static boolean isSolid(Level level, BlockPos pos) {
         BlockState state = level.getBlockState(pos);
-        return !state.canBeReplaced() && !state.getCollisionShape(level, pos).isEmpty();
+        return !canBeReplaced(state) && !state.getCollisionShape(level, pos).isEmpty();
     }
 
     /**

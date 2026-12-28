@@ -7,6 +7,10 @@ cmd weather clear
 [<1.21.11] cmd gamerule doDaylightCycle false
 cmd gamemode creative @a
 cmd give @a minecraft:stone 64
+# load everything the script builds on before the first step
+cmd forceload add 0 -16 90 16
+wait 160
+until chunks
 slot 1
 java mod_loaded
 java accurate on
@@ -15,6 +19,8 @@ java accurate on
 cmd setblock 0 -40 0 minecraft:stone
 cmd tp @a 0.5 -39 0.5 -90 60
 wait 30
+until chunks
+until java reach_target 1 -40 0
 java reach_target 1 -40 0
 java indicator_mark
 wait 5
@@ -23,28 +29,32 @@ java outline 1 -40 0
 shot reach_indicator
 press use
 wait 10
-java stone 2 0 -40 0 1 -40 0
+java stone 2 0,-40,0 1,-40,0
 
 # --- bridging: hold use and walk east, reach-around keeps placing in front
 hold use 70
 hold forward 45
 wait 80
-java stone 5 2 -40 0 6 -40 0
+java stone 5 2,-40,0 6,-40,0
 shot bridged
 
 # --- reach-around up: a ceiling block right above the head, look east and up past its edge
 cmd setblock 20 -58 0 minecraft:stone
 cmd tp @a 20.5 -60 0.5 -90 -30
 wait 20
+until chunks
+wait 10
 java reach_target 21 -58 0
 press use
 wait 10
-java stone 2 20 -58 0 21 -58 0
+java stone 2 20,-58,0 21,-58,0
 shot ceiling
 
 # --- accurate placement: one tick per new spot while use is held (vanilla places every 4 ticks)
 cmd tp @a 40.5 -60 0.5 -90 50
 wait 20
+until chunks
+wait 10
 hold use 30
 press use
 wait 1
@@ -58,7 +68,7 @@ look 180 50
 wait 1
 wait 30
 # 26.x turns the view smoothly between ticks, so the sweep passes diagonal spots too: at least the 4 looked at
-java stone >3 39 -60 -1 41 -60 1
+java stone >3 39,-60,-1 41,-60,1
 shot accurate
 
 # --- the toggle key (unbound by default, so pressed from Java) turns it off: the same sweep then leaves gaps
@@ -67,6 +77,8 @@ wait 5
 java accurate off
 cmd tp @a 60.5 -60 0.5 -90 50
 wait 20
+until chunks
+wait 10
 hold use 30
 press use
 wait 1
@@ -79,7 +91,7 @@ wait 1
 look 180 50
 wait 1
 wait 30
-java stone <4 59 -60 -1 61 -60 1
+java stone <4 59,-60,-1 61,-60,1
 java press_toggle accurate
 wait 5
 java accurate on
@@ -88,6 +100,8 @@ java accurate on
 # the crosshair passes over must not get blocks sticking out toward the player.
 cmd tp @a 80.5 -60 0.5 -90 39
 wait 20
+until chunks
+wait 10
 hold use 60
 press use
 wait 3
@@ -103,7 +117,7 @@ look -90 0
 wait 3
 look -90 39
 wait 40
-java stone 2 80 -61 -1 84 -56 1
+java stone 2 80,-61,-1 84,-56,1
 check wall_a execute if block 82 -60 0 minecraft:stone
 check wall_b execute if block 82 -59 0 minecraft:stone
 shot wall
@@ -113,6 +127,10 @@ java open_config
 wait 10
 screen config_open ConfigScreen
 shot config
+java config_click
+java config_hover
+wait 5
+shot config_tooltip
 close
 wait 5
 

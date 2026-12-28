@@ -1,7 +1,7 @@
 package ol1v3.easybuilding.client;
 
 import net.minecraft.client.Minecraft;
-import ol1v3.easybuilding.legacy.GuiGraphicsExtractor;
+import ol1v3.easybuilding.legacy.GuiGraphics;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.Shapes;
@@ -32,7 +32,7 @@ public final class Indicator {
         return level != null && !level.isUnobstructed(null, Shapes.block().move(spot.getX(), spot.getY(), spot.getZ()));
     }
 
-    public static void draw(GuiGraphicsExtractor graphics) {
+    public static void draw(GuiGraphics graphics) {
         EasyBuildingConfig config = EasyBuildingConfig.get();
         Minecraft minecraft = Minecraft.getInstance();
         BlockHitResult target = config == null || config.crosshair.get() == EasyBuildingConfig.IndicatorStyle.OFF ? null : ReachAround.target(minecraft);

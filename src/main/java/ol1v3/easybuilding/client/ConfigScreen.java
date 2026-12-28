@@ -1,29 +1,34 @@
 package ol1v3.easybuilding.client;
 
+import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.components.EditBox;
-import net.minecraft.client.gui.components.StringWidget;
-import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.Mth;
+import ol1v3.easybuilding.legacy.GuiGraphics;
 import toni.lib.config.ConfigBase;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Consumer;
 import java.util.function.Function;
 
 /**
- * Easy Building's settings, opened from Mod Menu (Fabric) or the mods list (NeoForge, Forge). Two columns of buttons,
+ * Easy Building's settings, opened from Mod Menu (Fabric) or the mods list (Forge). Two columns of buttons,
  * saved to config/easy_building-client.toml when the screen closes.
  */
 public final class ConfigScreen extends Screen {
     private static final int BUTTON_WIDTH = 150, ROW = 22;
     private final Screen parent;
+    /** These versions' widgets carry no tooltips of their own: the screen draws the one under the mouse. */
+    private final Map<AbstractWidget, Component> tooltips = new LinkedHashMap<>();
 
     public ConfigScreen(Screen parent) {
         super(Component.literal("Easy Building"));
@@ -32,6 +37,7 @@ public final class ConfigScreen extends Screen {
 
     @Override
     protected void init() {
+        tooltips.clear();
         EasyBuildingConfig config = EasyBuildingConfig.get();
         List<AbstractWidget> widgets = new ArrayList<>();
         widgets.add(toggle(config.accuratePlacement, "Accurate Placement", "Hold the use key and place a block at every new spot the crosshair reaches."));
@@ -56,7 +62,7 @@ public final class ConfigScreen extends Screen {
         EditBox custom = new EditBox(font, 0, 0, BUTTON_WIDTH, 20, Component.literal("Custom Indicator"));
         custom.setValue(config.customIndicator.get());
         custom.setResponder(config.customIndicator::set);
-        custom.setTooltip(Tooltip.create(Component.literal("The crosshair mark for the Custom style.")));
+        tooltips.put(custom, Component.literal("The crosshair mark for the Custom style."));
         widgets.add(custom);
         widgets.add(toggle(config.toggleMessage, "Toggle Message", "A message above the hotbar when a toggle key is pressed."));
         widgets.add(toggle(config.withQuark, "With Quark", "Keep this reach-around on when Quark (which has its own) is installed."));
@@ -65,19 +71,30 @@ public final class ConfigScreen extends Screen {
         int left = width / 2 - BUTTON_WIDTH - 5, top = 28;
         for (int i = 0; i < widgets.size(); i++) {
             AbstractWidget widget = widgets.get(i);
-            widget.setX(left + (i % 2) * (BUTTON_WIDTH + 10));
-            widget.setY(top + (i / 2) * ROW);
-            addRenderableWidget(widget);
+            widget.x = left + (i % 2) * (BUTTON_WIDTH + 10);
+            widget.y = top + (i / 2) * ROW;
+            add(widget);
         }
-        addRenderableWidget(new StringWidget(width / 2 - font.width(title) / 2, 12, font.width(title), 9, title, font));
-        addRenderableWidget(Button.builder(Component.translatable("gui.done"), b -> onClose())
-            .bounds(width / 2 - 100, Math.min(height - 26, top + (widgets.size() + 1) / 2 * ROW + 6), 200, 20).build());
+        add(new Button(width / 2 - 100, Math.min(height - 26, top + (widgets.size() + 1) / 2 * ROW + 6), 200, 20,
+            Component.translatable("gui.done"), b -> onClose()));
+    }
+
+    private void add(AbstractWidget widget) {
+        //? if >=1.17 {
+        addRenderableWidget(widget);
+        //?} else {
+        /*addButton(widget);
+        *///?}
     }
 
     @Override
-    public void render(ol1v3.easybuilding.legacy.GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        renderBackground(graphics);
-        super.render(graphics, mouseX, mouseY, partialTick);
+    public void render(PoseStack pose, int mouseX, int mouseY, float partialTick) {
+        renderBackground(pose);
+        super.render(pose, mouseX, mouseY, partialTick);
+        new GuiGraphics(pose).drawCenteredString(font, title, width / 2, 12, 0xFFFFFF);
+        tooltips.forEach((widget, text) -> {
+            if (widget.isMouseOver(mouseX, mouseY)) renderTooltip(pose, font.split(text, 170), mouseX, mouseY);
+        });
     }
 
     @Override
@@ -86,19 +103,50 @@ public final class ConfigScreen extends Screen {
         Minecraft.getInstance().setScreen(parent);
     }
 
-    private static CycleButton<Boolean> toggle(ConfigBase.ConfigBool option, String name, String tooltip) {
-        CycleButton<Boolean> button = CycleButton.onOffBuilder(option.get())
-            .create(0, 0, BUTTON_WIDTH, 20, Component.literal(name), (b, value) -> option.set(value));
-        button.setTooltip(Tooltip.create(Component.literal(tooltip)));
+    private Button toggle(ConfigBase.ConfigBool option, String name, String tooltip) {
+        return cycle(option.get(), Arrays.asList(true, false),
+            on -> Component.literal(name + ": ").append(on ? CommonComponents.OPTION_ON : CommonComponents.OPTION_OFF), option::set, tooltip);
+    }
+
+    private <T> Button cycle(T current, List<T> values, Function<T, Component> label, Consumer<T> set, String tooltip) {
+        List<T> all = new ArrayList<>(values);
+        if (!all.contains(current)) all.add(current);
+        Button button = new Cycle<>(current, all, label, set);
+        tooltips.put(button, Component.literal(tooltip));
         return button;
     }
 
-    private static <T> CycleButton<T> cycle(T current, List<T> values, Function<T, Component> label, Consumer<T> set, String tooltip) {
-        List<T> all = new ArrayList<>(values);
-        if (!all.contains(current)) all.add(current);
-        CycleButton<T> button = CycleButton.builder(label).withValues(all).withInitialValue(current).displayOnlyValue()
-            .create(0, 0, BUTTON_WIDTH, 20, Component.empty(), (b, value) -> set.accept(value));
-        button.setTooltip(Tooltip.create(Component.literal(tooltip)));
-        return button;
+    /** A button that goes through its values: click for the next, shift-click for the one before, or scroll (1.16.5 has no CycleButton). */
+    private static final class Cycle<T> extends Button {
+        private final List<T> values;
+        private final Function<T, Component> label;
+        private final Consumer<T> set;
+        private int index;
+
+        Cycle(T current, List<T> values, Function<T, Component> label, Consumer<T> set) {
+            super(0, 0, BUTTON_WIDTH, 20, label.apply(current), b -> { });
+            this.values = values;
+            this.label = label;
+            this.set = set;
+            index = values.indexOf(current);
+        }
+
+        @Override
+        public void onPress() {
+            step(Screen.hasShiftDown() ? -1 : 1);
+        }
+
+        @Override
+        public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
+            if (!isMouseOver(mouseX, mouseY) || delta == 0) return false;
+            step(delta > 0 ? -1 : 1);
+            return true;
+        }
+
+        private void step(int by) {
+            index = Mth.positiveModulo(index + by, values.size());
+            set.accept(values.get(index));
+            setMessage(label.apply(values.get(index)));
+        }
     }
 }
