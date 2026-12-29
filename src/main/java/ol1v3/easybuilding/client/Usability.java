@@ -66,7 +66,11 @@ public final class Usability {
 
     /** Right-clicking the block does something (opens, toggles, takes the item...). */
     public static boolean isActivatable(Block block) {
-        return ACTIVATABLE_BLOCKS.get(block.getClass());
+        return isActivatable(block.getClass());
+    }
+
+    public static boolean isActivatable(Class<? extends Block> type) {
+        return ACTIVATABLE_BLOCKS.get(type);
     }
 
     /** The item has a use of its own when right-clicked (eating, throwing, drawing a bow...). */
@@ -80,6 +84,10 @@ public final class Usability {
                 c.getDeclaredMethod(method.getName(), method.getParameterTypes());
                 return true;
             } catch (NoSuchMethodException ignored) {
+            } catch (LinkageError e) {
+                // the class mentions a mod that isn't installed (an optional integration), so Java can't list its
+                // methods. Say yes: the click then goes to the game, which is right for any block or item.
+                return true;
             }
         }
         return false;

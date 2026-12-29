@@ -27,6 +27,7 @@ import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import ol1v3.easybuilding.EasyBuilding;
 import ol1v3.easybuilding.mixin.client.KeyMappingAccessor;
 import ol1v3.easybuilding.mixin.client.MinecraftAccessor;
 
@@ -59,6 +60,7 @@ public final class AccuratePlacement {
      */
     private static Direction holdFace;
     private static InteractionHand hand;
+    private static boolean warned;
 
     private AccuratePlacement() {
     }
@@ -105,7 +107,12 @@ public final class AccuratePlacement {
 
         holdVanillaUse = true;
         MinecraftAccessor game = (MinecraftAccessor) minecraft;
-        BlockPlaceContext placement = new BlockPlaceContext(new UseOnContext(player, hand, blockHit));
+        BlockPlaceContext placement = placement(player, hand, blockHit);
+        if (placement == null) {
+            // the game asks the same of a block item and would crash, so that click is dropped; other items never ask
+            holdVanillaUse = item instanceof BlockItem;
+            return;
+        }
         BlockPos placedAt = placement.getClickedPos();
         Block before = minecraft.level.getBlockState(placedAt).getBlock();
         Direction face = placement.getClickedFace();
@@ -121,6 +128,23 @@ public final class AccuratePlacement {
         }
         lastSeen = hitPos;
         lastSeenFace = face;
+    }
+
+    /**
+     * Where the held item would go, or null when another mod's block fails while being asked whether it can be
+     * replaced (Aether Redux's petals do when more petals are used on them).
+     */
+    static BlockPlaceContext placement(LocalPlayer player, InteractionHand hand, BlockHitResult hit) {
+        try {
+            BlockPlaceContext placement = new BlockPlaceContext(new UseOnContext(player, hand, hit));
+            // asks the block already in that spot, as the game does right before it places
+            if (player.getItemInHand(hand).getItem() instanceof BlockItem) placement.canPlace();
+            return placement;
+        } catch (RuntimeException | LinkageError e) {
+            if (!warned) EasyBuilding.LOG.warn("A block failed when asked whether it can be replaced, not placing there: {}", e.toString());
+            warned = true;
+            return null;
+        }
     }
 
     /**

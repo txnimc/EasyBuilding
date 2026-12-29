@@ -108,6 +108,13 @@ check wall_a execute if block 82 -60 0 minecraft:stone
 check wall_b execute if block 82 -59 0 minecraft:stone
 shot wall
 
+# --- blocks of other mods that fail: a class that mentions a missing mod, and one that can't say if it is replaceable
+java missing_api
+cmd item replace entity @a weapon.mainhand with minecraft:stone 64
+wait 5
+java failing_block
+wait 5
+
 # --- the settings screen (Mod Menu / mods list button)
 java open_config
 wait 10

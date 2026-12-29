@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.2
+
+- Fixed a crash when using Aether Redux petals on petals
+- Fixed a crash with blocks that support a mod you don't have installed
+
 ## 1.0.1
 
 - Updated to 26.4.1

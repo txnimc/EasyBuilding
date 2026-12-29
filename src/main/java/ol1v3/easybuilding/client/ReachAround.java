@@ -71,6 +71,8 @@ public final class ReachAround {
         if (swapping) return;
         BlockHitResult target = target(minecraft);
         if (target == null) return;
+        InteractionHand hand = minecraft.player.getMainHandItem().isEmpty() ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND;
+        if (AccuratePlacement.placement(minecraft.player, hand, target) == null) return;
         swapped = minecraft.hitResult;
         swapping = true;
         minecraft.hitResult = target;
